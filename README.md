@@ -175,7 +175,7 @@ Pass `tools` to `generateText` or `streamText`. Your model calls the tool with a
 - [`effort`](https://docs.perplexity.ai/docs/agent-api/effort) accepts `fast`, `low` (default), `medium`, `high`, `xhigh`, or `ultra`. You can append `@latest` or `@<version>`.
 - `model` overrides the effort level's [model](https://docs.perplexity.ai/docs/agent-api/models). For example, set `model` to `"anthropic/claude-sonnet-5-5"`.
 
-The tool returns `status`, the answer text and any web results. If `status` is `"incomplete"`, the text may be partial or empty. Check `incomplete_details.reason` for the cause. The tool throws an error if the request fails or the API cancels it.
+The tool returns `status`, the answer text and any web results. If `status` is `"incomplete"`, the tool returns partial text with `incomplete_details.reason` when available. The tool throws an error if the answer is empty or contains only whitespace, the request fails or the API cancels it.
 
 A citation like `[web:1]` in `text` refers to the source with `id: 1`. If the API returns no web results, `sources` is empty.
 

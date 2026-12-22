@@ -70,13 +70,22 @@ export async function testAgent() {
     }
 
     const agent = perplexityAgent({ apiKey: "test-api-key" });
-    body = { ...apiResponse, status: "incomplete", incomplete_details: { reason: "max_output_tokens" }, output: [] };
+    const incomplete = { ...apiResponse, status: "incomplete", incomplete_details: { reason: "max_output_tokens" } };
+    const message = (text: string) => ({ type: "message", content: [{ type: "output_text", text }] });
+    for (const output of [[], [message("  ")]]) {
+      body = { ...incomplete, output };
+      await assert.rejects(
+        async () => { await agent.execute!({ question: "q" }, options); },
+        /Agent response incomplete returned no text: max_output_tokens/,
+      );
+    }
+    body = { ...incomplete, output: [message("Node.js 26 is")] };
     assert.deepEqual(await agent.execute!({ question: "q" }, options), {
       id: "resp_test",
       model: "openai/gpt-6-luna",
       status: "incomplete",
       incomplete_details: { reason: "max_output_tokens" },
-      text: "",
+      text: "Node.js 26 is",
       sources: [],
     });
 

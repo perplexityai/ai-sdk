@@ -66,6 +66,10 @@ export function perplexityAgent(config: PerplexityAgentConfig = {}) {
           .filter((part) => part.type === "output_text")
           .map((part) => part.text ?? "")
           .join("");
+        if (!text.trim()) {
+          const reason = data.incomplete_details?.reason;
+          throw new Error(`Agent response ${data.status} returned no text${reason ? `: ${reason}` : ""}`);
+        }
         const sources = data.output
           .filter((item) => item.type === "search_results")
           .flatMap((item) => item.results ?? [])
