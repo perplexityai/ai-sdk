@@ -157,6 +157,47 @@ The tool returns structured search results. `date` and `last_updated` may be omi
 }
 ```
 
+## Agent Tool
+
+`perplexityAgent()` uses the [Agent API](https://docs.perplexity.ai/api-reference/agent-post) to answer a question. Use it when you want an answer rather than a list of search results.
+
+```typescript
+import { perplexityAgent } from "@perplexity-ai/ai-sdk";
+
+const tools = {
+  answer: perplexityAgent({ effort: "low" }),
+};
+```
+
+Pass `tools` to `generateText` or `streamText`. Your model calls the tool with a single `question` string. You can set these options when you create the tool:
+
+- `apiKey` defaults to `PERPLEXITY_API_KEY`.
+- [`effort`](https://docs.perplexity.ai/docs/agent-api/effort) accepts `fast`, `low` (default), `medium`, `high`, `xhigh`, or `ultra`. You can append `@latest` or `@<version>`.
+- `model` overrides the effort level's [model](https://docs.perplexity.ai/docs/agent-api/models). For example, set `model` to `"anthropic/claude-sonnet-5-5"`.
+
+The tool returns `status`, the answer text and any web results. If `status` is `"incomplete"`, the text may be partial or empty. Check `incomplete_details.reason` for the cause. The tool throws an error if the request fails or the API cancels it.
+
+A citation like `[web:1]` in `text` refers to the source with `id: 1`. If the API returns no web results, `sources` is empty.
+
+```typescript
+{
+  id: "resp_...",
+  status: "completed",
+  model: "openai/gpt-6-luna",
+  text: "Node.js 26 is the active LTS line. [web:1]",
+  sources: [
+    {
+      id: 1,
+      title: "Node.js releases",
+      url: "https://nodejs.org/en/about/previous-releases",
+      snippet: "Content preview...",
+      date: "2026-10-28",
+      last_updated: "2026-11-01"
+    }
+  ]
+}
+```
+
 ## Development
 
 ### Setup

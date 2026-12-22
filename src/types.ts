@@ -50,3 +50,62 @@ export interface PerplexitySearchResponse {
    */
   id: string;
 }
+
+type AgentEffort = "fast" | "low" | "medium" | "high" | "xhigh" | "ultra";
+
+export interface PerplexityAgentConfig {
+  /**
+   * API key for authenticating requests to Perplexity Agent API.
+   * If not provided, will use PERPLEXITY_API_KEY environment variable.
+   */
+  apiKey?: string;
+
+  /**
+   * Agent API effort level, optionally followed by @latest or @<version>. Defaults to "low".
+   */
+  effort?: AgentEffort | `${AgentEffort}@${string}`;
+
+  /**
+   * Agent API model ID, such as "anthropic/claude-sonnet-5-5".
+   * If not provided, the effort level picks the model.
+   */
+  model?: string;
+}
+
+/**
+ * Web source the Agent API used for its answer
+ */
+export interface PerplexityAgentSource extends PerplexitySearchResult {
+  /**
+   * Source id, referenced in the answer as [web:<id>]
+   */
+  id: number;
+}
+
+/**
+ * Response from the perplexityAgent tool
+ */
+export interface PerplexityAgentResponse {
+  status: "completed" | "incomplete";
+  incomplete_details?: { reason: string };
+
+  /**
+   * Unique identifier for this Agent API response
+   */
+  id: string;
+
+  /**
+   * Model that produced the answer
+   */
+  model: string;
+
+  /**
+   * Answer text, with citations like [web:1]
+   */
+  text: string;
+
+  /**
+   * Web results, including any sources the answer cites by id
+   */
+  sources: PerplexityAgentSource[];
+}
