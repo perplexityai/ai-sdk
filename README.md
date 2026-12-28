@@ -118,6 +118,8 @@ The AI can use these parameters when calling the search tool:
 - `max_tokens` - Total content token limit across all results (1-1,000,000; omitted by default)
 - `max_tokens_per_page` - Per-page content token limit (1-1,000,000, default: 1024)
 - `country` - ISO country code for regional results (e.g., "US", "GB")
+- `latitude` - Latitude of the user's location for nearby results (-90 to 90). Send it with `longitude`
+- `longitude` - Longitude of the user's location (-180 to 180). Send it with `latitude`
 - `search_domain_filter` - Include/exclude domains (max 20)
 - `search_language_filter` - Language filtering (max 20 ISO codes)
 - `search_after_date` - Results after date (MM/DD/YYYY format)
