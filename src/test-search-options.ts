@@ -26,6 +26,11 @@ export async function testSearchOptions() {
     assert(!schema.safeParse({ query: "research", [key]: "2025-03-01" }).success);
   }
 
+  assert(schema.safeParse({ query: "coffee near me", latitude: 37.7749, longitude: -122.4194 }).success);
+  for (const coords of [{ latitude: 91, longitude: 0 }, { latitude: 0, longitude: -181 }, { latitude: 37.7749 }, { longitude: -122.4194 }]) {
+    assert(!schema.safeParse({ query: "coffee near me", ...coords }).success);
+  }
+
   const response: PerplexitySearchResponse = {
     id: "test-search",
     results: [
@@ -52,6 +57,7 @@ export async function testSearchOptions() {
       { search_type: "fast", search_recency_filter: "hour" },
       { max_tokens: 1, max_tokens_per_page: 1 },
       { max_tokens: 1000000, max_tokens_per_page: 1000000 },
+      { latitude: 37.7749, longitude: -122.4194 },
       { last_updated_after_filter: "3/1/2025" },
       { last_updated_before_filter: "3/15/2025" },
       {
@@ -77,6 +83,20 @@ export async function testSearchOptions() {
         ...options,
       });
       assert.deepEqual(result, response);
+    }
+
+    // A direct execute call skips schema validation. A lone coordinate must reach the API, which rejects it with HTTP 400.
+    for (const coordinate of [{ latitude: 37.7749 }, { longitude: -122.4194 }]) {
+      await search.execute!(
+        { query: "research", ...coordinate },
+        { toolCallId: "test", messages: [] },
+      );
+      assert.deepEqual(requestBody, {
+        query: "research",
+        max_results: 10,
+        max_tokens_per_page: 1024,
+        ...coordinate,
+      });
     }
   } finally {
     globalThis.fetch = originalFetch;

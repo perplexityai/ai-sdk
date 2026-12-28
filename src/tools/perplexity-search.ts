@@ -26,6 +26,10 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       
       country: z.string().length(2).optional().describe("Two-letter ISO 3166-1 alpha-2 country code for regional search results (e.g., 'US', 'GB', 'FR')"),
       
+      latitude: z.number().min(-90).max(90).optional().describe("Latitude of the user's location, -90 to 90 (e.g., 37.7749). Returns results near that point. Send it together with longitude."),
+
+      longitude: z.number().min(-180).max(180).optional().describe("Longitude of the user's location, -180 to 180 (e.g., -122.4194). Send it together with latitude."),
+      
       search_domain_filter: z.array(z.string()).max(20).optional().describe("List of domains to include or exclude from search results (max 20). To include: ['nature.com', 'science.org']. To exclude: ['-example.com', '-spam.net']"),
       
       search_language_filter: z.array(z.string().length(2)).max(20).optional().describe("List of ISO 639-1 language codes to filter results (max 20, lowercase). Examples: ['en', 'fr', 'de']"),
@@ -39,6 +43,9 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       last_updated_before_filter: z.string().regex(/^\d{1,2}\/\d{1,2}\/\d{4}$/).optional().describe("Include only results updated before this date. Format: 'MM/DD/YYYY' (e.g., '3/15/2025')."),
 
       search_recency_filter: z.enum(['hour', 'day', 'week', 'month', 'year']).optional().describe("Filter results by relative time period. Cannot be used with search_after_date or search_before_date.")
+    }).refine((input) => (input.latitude === undefined) === (input.longitude === undefined), {
+      message: "Send latitude and longitude together",
+      path: ["longitude"],
     }),
     execute: async ({ 
       query, 
@@ -47,6 +54,8 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       max_tokens,
       max_tokens_per_page = 1024, 
       country, 
+      latitude,
+      longitude,
       search_domain_filter, 
       search_language_filter, 
       search_after_date, 
@@ -73,6 +82,12 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       }
       if (country !== undefined) {
         requestBody.country = country;
+      }
+      if (latitude !== undefined) {
+        requestBody.latitude = latitude;
+      }
+      if (longitude !== undefined) {
+        requestBody.longitude = longitude;
       }
       if (search_domain_filter && search_domain_filter.length > 0) {
         requestBody.search_domain_filter = search_domain_filter;
