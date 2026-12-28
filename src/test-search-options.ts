@@ -78,6 +78,26 @@ export async function testSearchOptions() {
       });
       assert.deepEqual(result, response);
     }
+
+    const controller = new AbortController();
+    let start!: () => void;
+    let finish!: () => void;
+    const started = new Promise<void>((resolve) => { start = resolve; });
+    globalThis.fetch = (_url, init) => new Promise<Response>((resolve, reject) => {
+      const signal = init?.signal;
+      signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+      finish = () => resolve(new Response(JSON.stringify(response)));
+      start();
+    });
+
+    const pending = search.execute!(
+      { query: "research" },
+      { toolCallId: "test", messages: [], abortSignal: controller.signal },
+    );
+    await started;
+    controller.abort(new Error("search cancelled"));
+    finish();
+    await assert.rejects(async () => pending, /search cancelled/);
   } finally {
     globalThis.fetch = originalFetch;
   }

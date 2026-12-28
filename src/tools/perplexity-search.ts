@@ -54,7 +54,7 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       last_updated_after_filter,
       last_updated_before_filter,
       search_recency_filter 
-    }): Promise<PerplexitySearchResponse> => {
+    }, { abortSignal }): Promise<PerplexitySearchResponse> => {
       if (!apiKey) {
         throw new Error("PERPLEXITY_API_KEY is required. Set it in environment variables or pass it in config.");
       }
@@ -99,6 +99,7 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       try {
         const response = await fetch('https://api.perplexity.ai/search', {
           method: 'POST',
+          signal: abortSignal,
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${apiKey}`,
