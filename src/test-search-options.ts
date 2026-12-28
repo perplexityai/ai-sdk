@@ -84,6 +84,20 @@ export async function testSearchOptions() {
       });
       assert.deepEqual(result, response);
     }
+
+    // A direct execute call skips schema validation. A lone coordinate must reach the API, which rejects it with HTTP 400.
+    for (const coordinate of [{ latitude: 37.7749 }, { longitude: -122.4194 }]) {
+      await search.execute!(
+        { query: "research", ...coordinate },
+        { toolCallId: "test", messages: [] },
+      );
+      assert.deepEqual(requestBody, {
+        query: "research",
+        max_results: 10,
+        max_tokens_per_page: 1024,
+        ...coordinate,
+      });
+    }
   } finally {
     globalThis.fetch = originalFetch;
   }

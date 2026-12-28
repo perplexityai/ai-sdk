@@ -83,8 +83,10 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
       if (country !== undefined) {
         requestBody.country = country;
       }
-      if (latitude !== undefined && longitude !== undefined) {
+      if (latitude !== undefined) {
         requestBody.latitude = latitude;
+      }
+      if (longitude !== undefined) {
         requestBody.longitude = longitude;
       }
       if (search_domain_filter && search_domain_filter.length > 0) {
