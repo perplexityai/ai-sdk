@@ -3,6 +3,12 @@ import { z } from "zod";
 import packageJson from "../../package.json";
 import type { PerplexitySearchConfig, PerplexitySearchResponse } from "../types";
 
+const maxQueryBytes = 8192;
+const querySchema = z.string().min(1).max(maxQueryBytes).refine(
+  (query) => new TextEncoder().encode(query).byteLength <= maxQueryBytes,
+  `A search query must be at most ${maxQueryBytes} UTF-8 bytes`,
+);
+
 export function perplexitySearch(config: PerplexitySearchConfig = {}) {
   const {
     apiKey = process.env.PERPLEXITY_API_KEY,
@@ -12,9 +18,9 @@ export function perplexitySearch(config: PerplexitySearchConfig = {}) {
     description: "Search the web using Perplexity's Search API for real-time information, news, research papers, and articles. Provides ranked search results with advanced filtering options including domain, language, date range, and recency filters.",
     inputSchema: z.object({
       query: z.union([
-        z.string().min(1).max(500),
-        z.array(z.string().min(1).max(500)).max(5)
-      ]).describe("Search query (string) or multiple queries (array of up to 5 strings). Multi-query searches return combined results from all queries."),
+        querySchema,
+        z.array(querySchema).min(1).max(5)
+      ]).describe(`One search query or an array of 1 to 5 queries (1 to ${maxQueryBytes} UTF-8 bytes each). Multi-query searches return combined results from all queries.`),
       
       search_type: z.enum(['web', 'fast']).default('web').optional().describe("Search type: 'web' for general web search (default), or 'fast' for lower-latency, lower-cost web search."),
       

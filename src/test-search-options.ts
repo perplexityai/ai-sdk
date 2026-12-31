@@ -8,6 +8,14 @@ export async function testSearchOptions() {
   assert(schema instanceof z.ZodObject);
   assert.equal(schema.parse({ query: "research" }).search_type, "web");
 
+  const atLimit = "界".repeat(2730) + "ab"; // 8192 UTF-8 bytes
+  for (const query of [atLimit, [atLimit], Array(5).fill(atLimit)]) {
+    assert.deepEqual(schema.parse({ query }).query, query);
+  }
+  for (const query of ["", atLimit + "c", [], ["ok", ""], ["ok", atLimit + "c"], Array(6).fill("ok")]) {
+    assert(!schema.safeParse({ query }).success);
+  }
+
   for (const key of ["max_tokens", "max_tokens_per_page"] as const) {
     for (const value of [1, 256, 2048, 1000000]) {
       assert(schema.safeParse({ query: "research", [key]: value }).success);

@@ -112,7 +112,7 @@ The AI can perform multiple searches:
 
 The AI can use these parameters when calling the search tool:
 
-- `query` - Search query (string or array of up to 5 strings)
+- `query` - One query or an array of 1 to 5 queries. Each query must be [1 to 8192 UTF-8 bytes](https://docs.perplexity.ai/api-reference/search-post).
 - `search_type` - `"web"` (default) or `"fast"` for lower-latency, lower-cost web search
 - `max_results` - Number of results (1-20, default: 10)
 - `max_tokens` - Total content token limit across all results (1-1,000,000; omitted by default)
